@@ -1,0 +1,85 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-html
+  namespace: dev
+data:
+  index.html: |
+    
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Application Kubernetes</title>
+    </head>
+    <body>
+      <h1>Application Kubernetes 3-Tiers</h1>
+      <button onclick="testAPI()">Tester l'API</button>
+      <div id="result">En attente du test...</div>
+      <script>
+        async function testAPI() {
+          const result = document.getElementById("result");
+          result.innerHTML = "Chargement...";
+          try {
+            const response = await fetch("/api/visites");
+            if (!response.ok) {
+              throw new Error("Erreur HTTP : " + response.status);
+            }
+            const data = await response.json();
+            result.innerHTML = `
+              <h3>API accessible !</h3>
+              <p>Pod API : ${data.pod}</p>
+              <p>Nombre de visites : ${data.visites}</p>
+            `;
+          }catch (error) {
+            result.innerHTML = "Erreur : " + error.message;
+          }
+        }
+      </script>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.25
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: frontend-html
+              mountPath: /usr/share/nginx/html/index.html
+              subPath: index.html
+      volumes:
+        - name: frontend-html
+          configMap:
+            name: frontend-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: dev
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80
+  type: ClusterIP

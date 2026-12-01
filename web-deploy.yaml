@@ -23,7 +23,7 @@ spec:
               key: APP_ENV
         volumeMounts:
         - name: html
-          mountPath: /usr/share/nginx/html
+          mountPath: /usr/share/nginx/html     
       volumes:
       - name: html
         configMap:
