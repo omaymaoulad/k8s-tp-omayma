@@ -16,7 +16,7 @@ def db():
 def health():
     return jsonify(
         status="UP",
-        message="ENS AH API is running - version 1"
+        message="ENS AH API is running - version 2"
     )
 
 @app.get("/api/visites")
