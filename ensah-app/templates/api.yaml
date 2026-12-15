@@ -34,7 +34,7 @@ spec:
           readinessProbe:
             httpGet:
               path: /api/health
-              port: 9999
+              port: {{ .Values.api.port }}
             initialDelaySeconds: 5
             periodSeconds: 5
           {{- if .Values.hardening }}
@@ -44,7 +44,8 @@ spec:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
-              drop: ["ALL"]
+              drop:
+                - ALL
           {{- end }}
           resources:
             {{- toYaml .Values.api.resources | nindent 12 }}
