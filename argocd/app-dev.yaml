@@ -10,7 +10,7 @@ spec:
   project: default
 
   source:
-    repoURL: https://github.com/omaymaoulad/Kubernetes-TP4.git
+    repoURL: https://github.com/omaymaoulad/k8s-tp-omayma.git
     targetRevision: main
     path: ensah-app
 
