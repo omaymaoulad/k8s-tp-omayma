@@ -1,68 +1,49 @@
-
 apiVersion: apps/v1
 kind: Deployment
-metadata:
-  name: {{ .Release.Name }}-api
+metadata: { name: {{ .Release.Name }}-api }
 spec:
   replicas: {{ .Values.api.replicas }}
   selector:
-    matchLabels:
-      app: api
-      release: {{ .Release.Name }}
+    matchLabels: { app: api, release: {{ .Release.Name }} }
   template:
     metadata:
-      labels:
-        app: api
-        release: {{ .Release.Name }}
+      labels: { app: api, release: {{ .Release.Name }} }
     spec:
       {{- if .Values.hardening }}
       securityContext:
-        seccompProfile:
-          type: RuntimeDefault
+        seccompProfile: { type: RuntimeDefault }
       {{- end }}
       containers:
         - name: api
           image: "{{ .Values.api.image.repository }}:{{ .Values.api.image.tag }}"
-          ports:
-            - containerPort: {{ .Values.api.port }}
-          envFrom:
-            - secretRef:
-                name: {{ .Release.Name }}-db
-          env:
-            - name: DB_HOST
-              value: postgres
+          ports: [{ containerPort: {{ .Values.api.port }} }]
           readinessProbe:
             httpGet:
-              path: /api/health
-              port: 9999
+            path: /api/health
+            port: 9999
             initialDelaySeconds: 5
-            periodSeconds: 5
+  periodSeconds: 5
+          envFrom: [{ secretRef: { name: {{ .Release.Name }}-db } }]
+          env:
+            - { name: DB_HOST, value: postgres }
           {{- if .Values.hardening }}
           securityContext:
             runAsNonRoot: true
             runAsUser: 1000
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
-            capabilities:
-              drop: ["ALL"]
+            capabilities: { drop: ["ALL"] }
           {{- end }}
           resources:
             {{- toYaml .Values.api.resources | nindent 12 }}
           volumeMounts:
-            - name: tmp
-              mountPath: /tmp
+            - { name: tmp, mountPath: /tmp }
       volumes:
-        - name: tmp
-          emptyDir: {}
+        - { name: tmp, emptyDir: {} }
 ---
 apiVersion: v1
 kind: Service
-metadata:
-  name: api
+metadata: { name: api }
 spec:
-  selector:
-    app: api
-    release: {{ .Release.Name }}
-  ports:
-    - port: {{ .Values.api.port }}
-      targetPort: {{ .Values.api.port }}
+  selector: { app: api, release: {{ .Release.Name }} }
+  ports: [{ port: {{ .Values.api.port }}, targetPort: {{ .Values.api.port }} }]
