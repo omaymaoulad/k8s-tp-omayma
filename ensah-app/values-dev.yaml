@@ -1,7 +1,7 @@
 api:
   image:
     repository: ghcr.io/omaymaoulad/ensah-api
-    tag: "f7e71345f92447214193f4eeb5a98b99fd33264d"
+    tag: "d33c9919e1fd63d93d4857947936a89e7b564288"
     pullPolicy: IfNotPresent
   replicas: 1
 postgres:
