@@ -1,0 +1,77 @@
+
+name: ci-api
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "api/**"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Récupérer le code
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. Installer Python
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. Installer les dépendances
+      - name: Install dependencies
+        run: |
+          cd api
+          pip install -r requirements.txt
+
+      # 4. Exécuter les tests
+      - name: Run tests
+        run: |
+          cd api
+          python -m pytest -v
+
+      # 5. Se connecter à GHCR
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 6. Construire et publier l'image
+      - name: Build and Push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./api
+          push: true
+          tags: ghcr.io/omaymaoulad/ensah-api:${{ github.sha }}
+
+      # 7. Installer yq
+      - name: Install yq
+        run: |
+          sudo wget -qO /usr/local/bin/yq \
+            https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_amd64
+          sudo chmod +x /usr/local/bin/yq
+
+      # 8. Modifier le tag dans values-dev.yaml
+      - name: Update Helm chart
+        run: |
+          yq -i '.api.image.tag = strenv(GITHUB_SHA)' ensah-app/values-dev.yaml
+
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+
+          git add ensah-app/values-dev.yaml
+
+          git commit -m "ci: api ${GITHUB_SHA::7}"
+
+          git push

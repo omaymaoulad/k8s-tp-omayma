@@ -1,4 +1,8 @@
 api:
+  image:
+    repository: ghcr.io/omaymaoulad/ensah-api
+    tag: "dev"
+    pullPolicy: IfNotPresent
   replicas: 1
 postgres:
   storage: 1Gi

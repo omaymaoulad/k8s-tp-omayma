@@ -14,7 +14,10 @@ def db():
 
 @app.get("/api/health")
 def health():
-    return "ok"
+    return jsonify(
+        status="UP",
+        message="ENS AH API is running - version 1"
+    )
 
 @app.get("/api/visites")
 def visites():
