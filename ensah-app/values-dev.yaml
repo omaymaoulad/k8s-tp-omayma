@@ -4,7 +4,5 @@ api:
     tag: "d33c9919e1fd63d93d4857947936a89e7b564288"
     pullPolicy: IfNotPresent
   replicas: 1
-  port: 8000
-
 postgres:
   storage: 1Gi
