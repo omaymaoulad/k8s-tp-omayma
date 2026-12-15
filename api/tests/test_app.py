@@ -18,4 +18,4 @@ def test_health():
     data = response.get_json()
 
     assert data["status"] == "UP"
-    assert "version 1" in data["message"]
+    assert "version 2" in data["message"]
